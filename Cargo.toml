@@ -1,0 +1,34 @@
+[package]
+name = "moq-latency-bench"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Frame-level latency measurement for Media over QUIC (MoQT draft-18) under impaired networks"
+publish = false
+
+[[bin]]
+name = "probe-pub"
+path = "src/bin/probe_pub.rs"
+
+[[bin]]
+name = "probe-sub"
+path = "src/bin/probe_sub.rs"
+
+[[bin]]
+name = "impair"
+path = "src/bin/impair.rs"
+
+[dependencies]
+# Cloudflare's IETF MoQT implementation, pinned to the commit this study used.
+moq-transport = { git = "https://github.com/cloudflare/moq-rs", rev = "f9d1880f62451b729d0594dfb98d417b3f3d81d8" }
+moq-native-ietf = { git = "https://github.com/cloudflare/moq-rs", rev = "f9d1880f62451b729d0594dfb98d417b3f3d81d8" }
+
+tokio = { version = "1", features = ["full"] }
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+url = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+debug = false

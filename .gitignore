@@ -1,0 +1,7 @@
+target/
+.tools/
+certs/
+results/**/*.log
+results/*.log
+*.pyc
+.DS_Store
