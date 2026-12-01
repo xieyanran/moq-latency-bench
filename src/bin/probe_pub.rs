@@ -126,14 +126,24 @@ async fn run_frames(cli: &Cli, mut subgroups: SubgroupsWriter) -> anyhow::Result
             break;
         }
 
-        let kind = if object == 0 { FrameKind::Key } else { FrameKind::Delta };
+        let kind = if object == 0 {
+            FrameKind::Key
+        } else {
+            FrameKind::Delta
+        };
         let size = match kind {
             FrameKind::Key => cli.key_bytes,
             FrameKind::Delta => cli.delta_bytes,
         };
         let send_us = now_us();
         let payload = Bytes::from(
-            FrameHeader { group, object, send_us, kind }.encode(size),
+            FrameHeader {
+                group,
+                object,
+                send_us,
+                kind,
+            }
+            .encode(size),
         );
 
         match cli.mapping {
@@ -161,7 +171,9 @@ async fn run_frames(cli: &Cli, mut subgroups: SubgroupsWriter) -> anyhow::Result
                     subgroup_id: object,
                     priority: 0,
                 })?;
-                stream.create_with_id(object, payload.len(), None)?.write(payload)?;
+                stream
+                    .create_with_id(object, payload.len(), None)?
+                    .write(payload)?;
                 stream.finish()?;
             }
         }

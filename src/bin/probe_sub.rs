@@ -63,9 +63,11 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("MoQT setup failed")?;
 
-    let (track_writer, track_reader) =
-        serve::Track::new(TrackNamespace::from_utf8_path(&cli.namespace), cli.track.clone())
-            .produce();
+    let (track_writer, track_reader) = serve::Track::new(
+        TrackNamespace::from_utf8_path(&cli.namespace),
+        cli.track.clone(),
+    )
+    .produce();
 
     let (tx, rx) = mpsc::unbounded_channel::<Received>();
     let writer = tokio::spawn(write_log(cli.log.clone(), rx));
@@ -96,7 +98,11 @@ async fn main() -> anyhow::Result<()> {
     }
     drop(tx);
     let frames = writer.await??;
-    tracing::info!(frames, seconds = (now_us() - start_us) / 1_000_000, "subscriber done");
+    tracing::info!(
+        frames,
+        seconds = (now_us() - start_us) / 1_000_000,
+        "subscriber done"
+    );
     Ok(())
 }
 
@@ -106,7 +112,11 @@ async fn read_subgroup(mut subgroup: SubgroupReader, tx: mpsc::UnboundedSender<R
             let payload = object.read_all().await?;
             let recv_us = now_us();
             let header = FrameHeader::decode(&payload)?;
-            let _ = tx.send(Received { header, size: payload.len(), recv_us });
+            let _ = tx.send(Received {
+                header,
+                size: payload.len(),
+                recv_us,
+            });
         }
         Ok(())
     }
@@ -116,7 +126,10 @@ async fn read_subgroup(mut subgroup: SubgroupReader, tx: mpsc::UnboundedSender<R
     }
 }
 
-async fn write_log(path: PathBuf, mut rx: mpsc::UnboundedReceiver<Received>) -> anyhow::Result<u64> {
+async fn write_log(
+    path: PathBuf,
+    mut rx: mpsc::UnboundedReceiver<Received>,
+) -> anyhow::Result<u64> {
     let mut log = std::io::BufWriter::new(std::fs::File::create(path)?);
     writeln!(log, "group,object,kind,size,send_us,recv_us")?;
     let mut n = 0;

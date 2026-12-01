@@ -3,9 +3,10 @@
 //!
 //! The client (here the subscriber) dials the proxy instead of the relay.
 //! Packets from the relay to the client ("down") go through, in order:
-//!   1. random loss (Bernoulli, seeded),
-//!   2. a rate limiter with a drop-tail queue of `--queue-bytes`,
-//!   3. a fixed one-way delay.
+//! 1. random loss (Bernoulli, seeded),
+//! 2. a rate limiter with a drop-tail queue of `--queue-bytes`,
+//! 3. a fixed one-way delay.
+//!
 //! Packets from the client to the relay ("up") only get `--up-delay-ms`.
 //! This mirrors a netem + HTB setup on the relay-to-subscriber link.
 //!
@@ -103,11 +104,17 @@ struct Shaper {
 }
 
 impl Shaper {
-    fn new(delay: Duration, loss_percent: f64, rate_kbit: u64, queue_bytes: usize, seed: u64) -> Self {
+    fn new(
+        delay: Duration,
+        loss_percent: f64,
+        rate_kbit: u64,
+        queue_bytes: usize,
+        seed: u64,
+    ) -> Self {
         Self {
             delay,
             loss: loss_percent / 100.0,
-            rate_bps: (rate_kbit > 0).then(|| rate_kbit as f64 * 1000.0),
+            rate_bps: (rate_kbit > 0).then_some(rate_kbit as f64 * 1000.0),
             queue_bytes,
             next_free: None,
             rng: SplitMix64(seed),
